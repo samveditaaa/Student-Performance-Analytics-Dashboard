@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Analytics Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>📊 Student Performance Dashboard</h1>
+            <p>Analyze student marks, attendance and academic performance</p>
+        </header>
+
+        <section class="stats">
+
+            <div class="card">
+                <h3>Total Students</h3>
+                <p id="totalStudents">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Average Marks</h3>
+                <p id="averageMarks">0%</p>
+            </div>
+
+            <div class="card">
+                <h3>Average Attendance</h3>
+                <p id="averageAttendance">0%</p>
+            </div>
+
+            <div class="card">
+                <h3>Top Performer</h3>
+                <p id="topStudent">-</p>
+            </div>
+
+        </section>
+
+        <section class="controls">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search student..."
+            >
+
+            <select id="performanceFilter">
+                <option value="all">All Students</option>
+                <option value="excellent">Excellent (80%+)</option>
+                <option value="good">Good (60% - 79%)</option>
+                <option value="average">Average (40% - 59%)</option>
+                <option value="poor">Needs Improvement (&lt;40%)</option>
+            </select>
+
+            <select id="sortSelect">
+                <option value="default">Sort By</option>
+                <option value="marksHigh">Marks: High to Low</option>
+                <option value="marksLow">Marks: Low to High</option>
+                <option value="attendanceHigh">Attendance: High to Low</option>
+            </select>
+
+        </section>
+
+        <section class="table-section">
+
+            <h2>Student Performance</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Math</th>
+                            <th>Science</th>
+                            <th>English</th>
+                            <th>Average</th>
+                            <th>Attendance</th>
+                            <th>Performance</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentTable"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <section class="charts">
+
+            <div class="chart-box">
+                <h2>Student Performance</h2>
+                <canvas id="performanceChart"></canvas>
+            </div>
+
+            <div class="chart-box">
+                <h2>Subject-wise Average Marks</h2>
+                <canvas id="subjectChart"></canvas>
+            </div>
+
+        </section>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
