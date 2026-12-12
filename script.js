@@ -27,159 +27,82 @@ function getPerformanceText(performance) {
     return "Needs Improvement";
 }
 
-function displayStudents(studentList) {
+function displayStudents(list) {
     const table = document.getElementById("studentTable");
-    table.innerHTML = "";
-
-    studentList.forEach(student => {
-        const average = calculateAverage(student);
-        const performance = getPerformance(average);
-
-        table.innerHTML += `
-            <tr>
-                <td>${student.name}</td>
-                <td>${student.math}</td>
-                <td>${student.science}</td>
-                <td>${student.english}</td>
-                <td>${average.toFixed(1)}%</td>
-                <td>${student.attendance}%</td>
-                <td>
-                    <span class="badge ${performance}">
-                        ${getPerformanceText(performance)}
-                    </span>
-                </td>
-            </tr>
-        `;
-    });
-}
-
-function updateStatistics() {
-    document.getElementById("totalStudents").textContent = students.length;
-
-    const averageMarks =
-        students.reduce((sum, student) =>
-            sum + calculateAverage(student), 0) / students.length;
-
-    document.getElementById("averageMarks").textContent =
-        averageMarks.toFixed(1) + "%";
-
-    const averageAttendance =
-        students.reduce((sum, student) =>
-            sum + student.attendance, 0) / students.length;
-
-    document.getElementById("averageAttendance").textContent =
-        averageAttendance.toFixed(1) + "%";
-
-    const topStudent = students.reduce((top, student) =>
-        calculateAverage(student) > calculateAverage(top)
-            ? student
-            : top
-    );
-
-    document.getElementById("topStudent").textContent =
-        topStudent.name;
-}
-
-/* Search */
-document.getElementById("searchInput").addEventListener("input", function () {
-    const searchValue = this.value.toLowerCase();
-
-    const filteredStudents = students.filter(student =>
-        student.name.toLowerCase().includes(searchValue)
-    );
-
-    displayStudents(filteredStudents);
-});
-
-/* Performance Filter */
-document.getElementById("performanceFilter").addEventListener("change", function () {
-    const value = this.value;
-
-    if (value === "all") {
-        displayStudents(students);
+    table.replaceChildren();
+    if (!list.length) {
+        const cell = table.insertRow().insertCell();
+        cell.colSpan = 7;
+        cell.textContent = "No matching students found.";
         return;
     }
-
-    const filteredStudents = students.filter(student =>
-        getPerformance(calculateAverage(student)) === value
-    );
-
-    displayStudents(filteredStudents);
-});
-
-/* Sorting */
-document.getElementById("sortSelect").addEventListener("change", function () {
-    const value = this.value;
-    let sortedStudents = [...students];
-
-    if (value === "marksHigh") {
-        sortedStudents.sort((a, b) =>
-            calculateAverage(b) - calculateAverage(a)
-        );
-    }
-
-    if (value === "marksLow") {
-        sortedStudents.sort((a, b) =>
-            calculateAverage(a) - calculateAverage(b)
-        );
-    }
-
-    if (value === "attendanceHigh") {
-        sortedStudents.sort((a, b) =>
-            b.attendance - a.attendance
-        );
-    }
-
-    displayStudents(sortedStudents);
-});
-
-/* Charts */
-function createCharts() {
-
-    const studentNames = students.map(student => student.name);
-    const studentAverages = students.map(student =>
-        calculateAverage(student)
-    );
-
-    new Chart(document.getElementById("performanceChart"), {
-        type: "bar",
-        data: {
-            labels: studentNames,
-            datasets: [{
-                label: "Average Marks",
-                data: studentAverages
-            }]
-        }
-    });
-
-    const mathAverage =
-        students.reduce((sum, student) => sum + student.math, 0) /
-        students.length;
-
-    const scienceAverage =
-        students.reduce((sum, student) => sum + student.science, 0) /
-        students.length;
-
-    const englishAverage =
-        students.reduce((sum, student) => sum + student.english, 0) /
-        students.length;
-
-    new Chart(document.getElementById("subjectChart"), {
-        type: "pie",
-        data: {
-            labels: ["Mathematics", "Science", "English"],
-            datasets: [{
-                data: [
-                    mathAverage,
-                    scienceAverage,
-                    englishAverage
-                ]
-            }]
-        }
+    list.forEach(student => {
+        const average = calculateAverage(student);
+        const performance = getPerformance(average);
+        const row = table.insertRow();
+        [student.name, student.math, student.science, student.english,
+            average.toFixed(1) + "%", student.attendance + "%"].forEach(value => {
+            row.insertCell().textContent = value;
+        });
+        const badge = document.createElement("span");
+        badge.className = "badge " + performance;
+        badge.textContent = getPerformanceText(performance);
+        row.insertCell().appendChild(badge);
     });
 }
 
-/* Initial Load */
-displayStudents(students);
-updateStatistics();
-createCharts();
+function mean(list, getter) {
+    return list.length ? list.reduce((sum, item) => sum + getter(item), 0) / list.length : 0;
+}
+
+function updateStatistics(list) {
+    document.getElementById("totalStudents").textContent = list.length;
+    document.getElementById("averageMarks").textContent = list.length ? mean(list, calculateAverage).toFixed(1) + "%" : "—";
+    document.getElementById("averageAttendance").textContent = list.length ? mean(list, s => s.attendance).toFixed(1) + "%" : "—";
+    const top = list.reduce((best, s) => !best || calculateAverage(s) > calculateAverage(best) ? s : best, null);
+    document.getElementById("topStudent").textContent = top ? top.name : "—";
+}
+
+let performanceChart, subjectChart;
+function updateCharts(list) {
+    if (typeof Chart === "undefined") return;
+    const labels = list.map(s => s.name);
+    const marks = list.map(calculateAverage);
+    const subjects = ["math", "science", "english"].map(key => mean(list, s => s[key]));
+    if (!performanceChart) {
+        performanceChart = new Chart(document.getElementById("performanceChart"), {
+            type: "bar",
+            data: { labels, datasets: [{ label: "Average marks (%)", data: marks, backgroundColor: "#6366f1" }] },
+            options: { scales: { y: { beginAtZero: true, max: 100 } } }
+        });
+        subjectChart = new Chart(document.getElementById("subjectChart"), {
+            type: "bar",
+            data: { labels: ["Mathematics", "Science", "English"], datasets: [{ label: "Average marks (%)", data: subjects, backgroundColor: ["#6366f1", "#0d9488", "#d97706"] }] },
+            options: { scales: { y: { beginAtZero: true, max: 100 } } }
+        });
+    } else {
+        performanceChart.data.labels = labels;
+        performanceChart.data.datasets[0].data = marks;
+        subjectChart.data.datasets[0].data = subjects;
+        performanceChart.update();
+        subjectChart.update();
+    }
+}
+
+function refreshDashboard() {
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
+    const filter = document.getElementById("performanceFilter").value;
+    const sort = document.getElementById("sortSelect").value;
+    const list = students.filter(s => s.name.toLowerCase().includes(query) &&
+        (filter === "all" || getPerformance(calculateAverage(s)) === filter));
+    if (sort === "marksHigh") list.sort((a,b) => calculateAverage(b) - calculateAverage(a));
+    if (sort === "marksLow") list.sort((a,b) => calculateAverage(a) - calculateAverage(b));
+    if (sort === "attendanceHigh") list.sort((a,b) => b.attendance - a.attendance);
+    displayStudents(list);
+    updateStatistics(list);
+    updateCharts(list);
+}
+document.getElementById("searchInput").addEventListener("input", refreshDashboard);
+document.getElementById("performanceFilter").addEventListener("change", refreshDashboard);
+document.getElementById("sortSelect").addEventListener("change", refreshDashboard);
+refreshDashboard();
