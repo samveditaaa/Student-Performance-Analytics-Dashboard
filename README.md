@@ -38,3 +38,10 @@ Student-Performance-Analytics-Dashboard/
 ├── style.css
 ├── script.js
 └── README.md
+```
+
+## Run locally
+
+Open `index.html` in a browser. Internet access is needed for Chart.js.
+
+Search, performance filters and sorting work together. Statistics and charts reflect the matching students. The dashboard uses eight sample records stored in JavaScript.
